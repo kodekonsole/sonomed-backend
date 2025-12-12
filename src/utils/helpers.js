@@ -7,6 +7,43 @@ const crypto = require('crypto');
 const { v4: uuidv4 } = require('uuid');
 
 /**
+ * Catch Async Wrapper
+ * Wraps async route handlers to catch errors and pass to error middleware
+ * @param {Function} fn - Async function to wrap
+ * @returns {Function} - Express middleware function
+ */
+const catchAsync = (fn) => {
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+};
+
+/**
+ * Calculate pagination values
+ * @param {number} page - Current page (1-indexed)
+ * @param {number} limit - Items per page
+ * @param {number} total - Total items (optional, for response metadata)
+ * @returns {object} Pagination object
+ */
+const calculatePagination = (page = 1, limit = 10, total = 0) => {
+  const currentPage = Math.max(1, parseInt(page, 10) || 1);
+  const perPage = Math.max(1, Math.min(100, parseInt(limit, 10) || 10));
+  const totalItems = parseInt(total, 10) || 0;
+  const totalPages = totalItems > 0 ? Math.ceil(totalItems / perPage) : 0;
+  const skip = (currentPage - 1) * perPage;
+
+  return {
+    page: currentPage,
+    limit: perPage,
+    skip,
+    total: totalItems,
+    totalPages,
+    hasNextPage: currentPage < totalPages,
+    hasPrevPage: currentPage > 1,
+  };
+};
+
+/**
  * Generate a random string
  * @param {number} length - Length of string
  * @returns {string} Random string
@@ -83,7 +120,6 @@ const decrypt = (encryptedData, key) => {
 const generateBackupCodes = (count = 10) => {
   const codes = [];
   for (let i = 0; i < count; i++) {
-    // Generate 8-character alphanumeric code
     codes.push(generateRandomString(8).toUpperCase());
   }
   return codes;
@@ -96,7 +132,7 @@ const generateBackupCodes = (count = 10) => {
  * @returns {string} Formatted date string
  */
 const formatDate = (date, format = 'date') => {
-  if (!date) {return null;}
+  if (!date) return null;
 
   const d = new Date(date);
 
@@ -198,13 +234,11 @@ const parseUserAgent = (userAgent) => {
 
   const ua = userAgent.toLowerCase();
 
-  // Detect device type
   let type = 'desktop';
   if (/mobile|android|iphone|ipad|ipod|blackberry|windows phone/i.test(ua)) {
     type = /tablet|ipad/i.test(ua) ? 'tablet' : 'mobile';
   }
 
-  // Detect browser
   let browser = 'unknown';
   if (ua.includes('chrome') && !ua.includes('edge')) {
     browser = 'Chrome';
@@ -218,7 +252,6 @@ const parseUserAgent = (userAgent) => {
     browser = 'Opera';
   }
 
-  // Detect OS
   let os = 'unknown';
   if (ua.includes('windows')) {
     os = 'Windows';
@@ -350,7 +383,7 @@ const formatCurrency = (amount) => {
  * @returns {string} Formatted size string
  */
 const formatFileSize = (bytes) => {
-  if (bytes === 0) {return '0 Bytes';}
+  if (bytes === 0) return '0 Bytes';
 
   const k = 1024;
   const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
@@ -365,7 +398,7 @@ const formatFileSize = (bytes) => {
  * @returns {boolean} Is valid ObjectId
  */
 const isValidObjectId = (id) => {
-  if (!id) {return false;}
+  if (!id) return false;
   return /^[a-fA-F0-9]{24}$/.test(id.toString());
 };
 
@@ -389,7 +422,7 @@ const slugify = (str) => {
  * @returns {string} Capitalized string
  */
 const capitalize = (str) => {
-  if (!str) {return '';}
+  if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 };
 
@@ -401,7 +434,7 @@ const capitalize = (str) => {
  * @returns {string} Truncated string
  */
 const truncate = (str, length, suffix = '...') => {
-  if (!str || str.length <= length) {return str;}
+  if (!str || str.length <= length) return str;
   return str.slice(0, length - suffix.length) + suffix;
 };
 
@@ -438,6 +471,8 @@ const isDevelopment = () => {
 };
 
 module.exports = {
+  catchAsync,
+  calculatePagination,
   generateRandomString,
   generateUUID,
   generateTokenId,

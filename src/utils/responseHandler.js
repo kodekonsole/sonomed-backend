@@ -276,13 +276,113 @@ const parseDateRange = (query, fieldName = 'createdAt') => {
   return { [fieldName]: range };
 };
 
+/**
+ * Success helper for controllers
+ * @param {object} res - Express response object
+ * @param {object} options - Options containing message, data, and optional status code
+ * @param {number} statusCode - HTTP status code (default 200)
+ */
+const success = (res, { message = 'Success', data = null }, statusCode = HTTP_STATUS.OK) => {
+  const response = {
+    success: true,
+    message,
+  };
+
+  if (data !== null && data !== undefined) {
+    response.data = data;
+  }
+
+  return res.status(statusCode).json(response);
+};
+
+/**
+ * 404 Not Found Handler Middleware
+ */
+const notFoundHandler = (req, res, next) => {
+  return sendError(res, HTTP_STATUS.NOT_FOUND, `Route ${req.originalUrl} not found`);
+};
+
+/**
+ * Global Error Handler Middleware
+ */
+const errorHandler = (err, req, res, next) => {
+  // Log error
+  console.error('Error:', {
+    message: err.message,
+    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
+    path: req.path,
+    method: req.method,
+  });
+
+  // Handle specific error types
+  let statusCode = err.statusCode || HTTP_STATUS.INTERNAL_SERVER_ERROR;
+  let message = err.message || 'Internal server error';
+  let errors = err.errors || null;
+
+  // Mongoose validation error
+  if (err.name === 'ValidationError') {
+    statusCode = HTTP_STATUS.BAD_REQUEST;
+    message = 'Validation failed';
+    errors = Object.values(err.errors).map((e) => ({
+      field: e.path,
+      message: e.message,
+    }));
+  }
+
+  // Mongoose cast error (invalid ObjectId)
+  if (err.name === 'CastError') {
+    statusCode = HTTP_STATUS.BAD_REQUEST;
+    message = `Invalid ${err.path}: ${err.value}`;
+  }
+
+  // Mongoose duplicate key error
+  if (err.code === 11000) {
+    statusCode = HTTP_STATUS.CONFLICT;
+    const field = Object.keys(err.keyValue)[0];
+    message = `${field} already exists`;
+  }
+
+  // JWT errors
+  if (err.name === 'JsonWebTokenError') {
+    statusCode = HTTP_STATUS.UNAUTHORIZED;
+    message = 'Invalid token';
+  }
+
+  if (err.name === 'TokenExpiredError') {
+    statusCode = HTTP_STATUS.UNAUTHORIZED;
+    message = 'Token expired';
+  }
+
+  // Multer errors
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    statusCode = HTTP_STATUS.BAD_REQUEST;
+    message = 'File too large';
+  }
+
+  if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+    statusCode = HTTP_STATUS.BAD_REQUEST;
+    message = 'Unexpected file field';
+  }
+
+  return sendError(
+    res,
+    statusCode,
+    message,
+    errors,
+    process.env.NODE_ENV === 'development' ? err.stack : null
+  );
+};
+
 module.exports = {
   sendSuccess,
   sendError,
+  success,
   ...responseHelpers,
   createPagination,
   parsePagination,
   parseSort,
   parseFilter,
   parseDateRange,
+  notFoundHandler,
+  errorHandler,
 };

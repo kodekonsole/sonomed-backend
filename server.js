@@ -14,6 +14,7 @@ const compression = require('compression');
 const mongoSanitize = require('express-mongo-sanitize');
 const { xss } = require('express-xss-sanitizer');
 const hpp = require('hpp');
+const passport = require('passport');
 
 // Config imports
 const {
@@ -31,6 +32,12 @@ const {
 // Utils
 const ApiError = require('./src/utils/ApiError');
 const { HTTP_STATUS } = require('./src/config/constants');
+
+// Rate limiter
+const { apiLimiter } = require('./src/middleware/rateLimiter.middleware');
+
+// Routes
+const routes = require('./src/routes');
 
 // Initialize Express app
 const app = express();
@@ -83,6 +90,18 @@ app.use((req, res, next) => {
   next();
 });
 
+// ==================== Passport Initialization ====================
+
+app.use(passport.initialize());
+
+// Initialize Google OAuth Strategy (if configured)
+try {
+  const { initializeGoogleStrategy } = require('./src/controllers/google.controller');
+  initializeGoogleStrategy();
+} catch (error) {
+  console.log('⚠️  Google OAuth not configured');
+}
+
 // ==================== Health Check Routes ====================
 
 app.get('/health', (req, res) => {
@@ -129,40 +148,13 @@ app.get('/', (req, res) => {
   });
 });
 
-// API base route
-app.get('/api', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'SONOMED API v1',
-    endpoints: {
-      health: '/api/health',
-      auth: '/api/auth',
-      users: '/api/users',
-      students: '/api/students',
-      branches: '/api/branches',
-      batches: '/api/batches',
-      attendance: '/api/attendance',
-      leaves: '/api/leaves',
-      materials: '/api/materials',
-      feeStructures: '/api/fee-structures',
-      payments: '/api/payments',
-      notifications: '/api/notifications',
-    },
-  });
-});
+// ==================== Mount API Routes ====================
 
-// TODO: Mount route handlers (Phase 4+)
-// app.use('/api/auth', require('./src/routes/auth.routes'));
-// app.use('/api/users', require('./src/routes/user.routes'));
-// app.use('/api/students', require('./src/routes/student.routes'));
-// app.use('/api/branches', require('./src/routes/branch.routes'));
-// app.use('/api/batches', require('./src/routes/batch.routes'));
-// app.use('/api/attendance', require('./src/routes/attendance.routes'));
-// app.use('/api/leaves', require('./src/routes/leave.routes'));
-// app.use('/api/materials', require('./src/routes/material.routes'));
-// app.use('/api/fee-structures', require('./src/routes/feeStructure.routes'));
-// app.use('/api/payments', require('./src/routes/payment.routes'));
-// app.use('/api/notifications', require('./src/routes/notification.routes'));
+// Apply rate limiter to all API routes
+app.use('/api', apiLimiter);
+
+// Mount all routes
+app.use('/api', routes);
 
 // ==================== 404 Handler ====================
 

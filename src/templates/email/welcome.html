@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to SONOMED</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      background-color: #ffffff;
+      border-radius: 10px;
+      padding: 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+      color: #2563eb;
+    }
+    .content {
+      margin-bottom: 30px;
+    }
+    h1 {
+      color: #1e40af;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+    .button {
+      display: inline-block;
+      background-color: #2563eb;
+      color: #ffffff !important;
+      text-decoration: none;
+      padding: 14px 30px;
+      border-radius: 6px;
+      font-weight: 600;
+      margin: 20px 0;
+    }
+    .button:hover {
+      background-color: #1d4ed8;
+    }
+    .info-box {
+      background-color: #f0f9ff;
+      border-left: 4px solid #2563eb;
+      padding: 15px 20px;
+      margin: 20px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .footer {
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .credentials {
+      background-color: #fef3c7;
+      border: 1px solid #fbbf24;
+      padding: 15px 20px;
+      border-radius: 6px;
+      margin: 20px 0;
+    }
+    .credentials p {
+      margin: 5px 0;
+    }
+    .credentials strong {
+      color: #92400e;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">SONOMED</div>
+      <p style="color: #6b7280; margin-top: 5px;">Education Management System</p>
+    </div>
+    
+    <div class="content">
+      <h1>Welcome to SONOMED, {{name}}! 🎉</h1>
+      
+      <p>We're thrilled to have you join our learning community. Your account has been successfully created and you're all set to begin your educational journey with us.</p>
+      
+      <div class="credentials">
+        <p><strong>Your Login Details:</strong></p>
+        <p><strong>Email:</strong> {{email}}</p>
+        <p><strong>Role:</strong> {{role}}</p>
+        {{#if branch}}
+        <p><strong>Branch:</strong> {{branch}}</p>
+        {{/if}}
+      </div>
+      
+      <div class="info-box">
+        <strong>Getting Started:</strong>
+        <ul style="margin: 10px 0; padding-left: 20px;">
+          <li>Complete your profile information</li>
+          <li>Explore your dashboard</li>
+          <li>Check out available study materials</li>
+          <li>Review your class schedule</li>
+        </ul>
+      </div>
+      
+      <div style="text-align: center;">
+        <a href="{{portalUrl}}" class="button">Access Your Portal</a>
+      </div>
+      
+      <p>If you have any questions or need assistance, don't hesitate to reach out to our support team.</p>
+    </div>
+    
+    <div class="footer">
+      <p>© {{year}} SONOMED. All rights reserved.</p>
+      <p>This is an automated message. Please do not reply to this email.</p>
+    </div>
+  </div>
+</body>
+</html>

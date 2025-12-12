@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Confirmation</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      background-color: #ffffff;
+      border-radius: 10px;
+      padding: 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+      color: #2563eb;
+    }
+    .success-icon {
+      font-size: 64px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 {
+      color: #059669;
+      font-size: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .receipt-box {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: white;
+      padding: 25px;
+      border-radius: 10px;
+      margin: 25px 0;
+    }
+    .receipt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+    .receipt-id {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    .receipt-amount {
+      font-size: 32px;
+      font-weight: bold;
+      text-align: center;
+      margin: 15px 0;
+    }
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    .details-table td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .details-table td:first-child {
+      color: #6b7280;
+      width: 40%;
+    }
+    .details-table td:last-child {
+      font-weight: 500;
+      text-align: right;
+    }
+    .summary-box {
+      background-color: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+    .summary-row.total {
+      border-top: 2px solid #059669;
+      margin-top: 10px;
+      padding-top: 15px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .footer {
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .button {
+      display: inline-block;
+      background-color: #2563eb;
+      color: #ffffff !important;
+      text-decoration: none;
+      padding: 12px 25px;
+      border-radius: 6px;
+      font-weight: 600;
+      margin: 15px 5px;
+    }
+    .button-outline {
+      background-color: transparent;
+      border: 2px solid #2563eb;
+      color: #2563eb !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">SONOMED</div>
+      <p style="color: #6b7280; margin-top: 5px;">Education Management System</p>
+    </div>
+    
+    <div class="success-icon">✅</div>
+    <h1>Payment Successful!</h1>
+    
+    <div class="content">
+      <p>Hello {{name}},</p>
+      
+      <p>Thank you for your payment! This email confirms that we have received your payment successfully.</p>
+      
+      <div class="receipt-box">
+        <div class="receipt-header">
+          <div>
+            <strong>PAYMENT RECEIPT</strong>
+            <div class="receipt-id">Receipt #{{receiptNumber}}</div>
+          </div>
+          <div style="text-align: right;">
+            <div>{{paymentDate}}</div>
+            <div class="receipt-id">{{paymentTime}}</div>
+          </div>
+        </div>
+        <div class="receipt-amount">₹{{amount}}</div>
+        <div style="text-align: center; opacity: 0.9;">
+          Installment #{{installmentNumber}} of {{totalInstallments}}
+        </div>
+      </div>
+      
+      <table class="details-table">
+        <tr>
+          <td>Student Name</td>
+          <td>{{studentName}}</td>
+        </tr>
+        <tr>
+          <td>Enrollment No.</td>
+          <td>{{enrollmentNumber}}</td>
+        </tr>
+        <tr>
+          <td>Course/Batch</td>
+          <td>{{batchName}}</td>
+        </tr>
+        <tr>
+          <td>Payment Method</td>
+          <td>{{paymentMethod}}</td>
+        </tr>
+        {{#if transactionRef}}
+        <tr>
+          <td>Transaction ID</td>
+          <td>{{transactionRef}}</td>
+        </tr>
+        {{/if}}
+      </table>
+      
+      <div class="summary-box">
+        <div class="summary-row">
+          <span>Total Course Fee</span>
+          <span>₹{{totalFee}}</span>
+        </div>
+        {{#if discount}}
+        <div class="summary-row">
+          <span>Discount Applied</span>
+          <span style="color: #059669;">-₹{{discount}}</span>
+        </div>
+        {{/if}}
+        <div class="summary-row">
+          <span>Amount Paid (Till Date)</span>
+          <span>₹{{totalPaid}}</span>
+        </div>
+        <div class="summary-row total">
+          <span>Balance Remaining</span>
+          <span>₹{{balanceAmount}}</span>
+        </div>
+      </div>
+      
+      {{#if nextDueDate}}
+      <div style="background-color: #fef3c7; padding: 15px; border-radius: 8px; text-align: center;">
+        <strong>Next Payment Due:</strong> ₹{{nextDueAmount}} on {{nextDueDate}}
+      </div>
+      {{else}}
+      <div style="background-color: #d1fae5; padding: 15px; border-radius: 8px; text-align: center;">
+        <strong>🎉 Congratulations!</strong> All payments completed!
+      </div>
+      {{/if}}
+      
+      <div style="text-align: center; margin-top: 25px;">
+        <a href="{{receiptUrl}}" class="button">Download Receipt</a>
+        <a href="{{portalUrl}}" class="button button-outline">View in Portal</a>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p>Keep this email as proof of payment.</p>
+      <p>For any queries, contact the accounts department.</p>
+      <p>© {{year}} SONOMED. All rights reserved.</p>
+    </div>
+  </div>
+</body>
+</html>
